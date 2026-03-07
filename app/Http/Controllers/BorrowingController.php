@@ -76,21 +76,27 @@ class BorrowingController extends Controller
     public function returnBook(Borrowing $borrowing)
     {
         if ($borrowing->status === 'returned') {
-            return redirect()->back()->with('error', 'Book has already been returned.');
+            return redirect()->back()->with('error', 'This book has already been returned.');
         }
 
         $borrowing->returnBook();
-        return redirect()->route('borrowings.index')->with('success', 'Book returned successfully.');
+        
+        $message = 'Book returned successfully!';
+        if ($borrowing->fine > 0) {
+            $message .= " Fine amount: ₱" . number_format($borrowing->fine, 2);
+        }
+        
+        return redirect()->route('borrowings.index')->with('success', $message);
     }
 
     public function destroy(Borrowing $borrowing)
     {
         if ($borrowing->status === 'borrowed') {
-            return redirect()->route('borrowings.index')->with('error', 'Cannot delete active borrowing.');
+            return redirect()->route('borrowings.index')->with('warning', 'Cannot delete active borrowing. Please return the book first.');
         }
 
         $borrowing->delete();
-        return redirect()->route('borrowings.index')->with('success', 'Borrowing deleted successfully.');
+        return redirect()->route('borrowings.index')->with('info', 'Borrowing record deleted successfully.');
     }
 
     public function overdue()
